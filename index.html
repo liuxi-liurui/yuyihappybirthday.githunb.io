@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日祝福</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: url('yuyi1.jpg') no-repeat center -450px;
+            background-size: cover;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* 初始弹窗 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        /* 胡萝卜主体 上粗下尖细长款 */
+        .carrot-box {
+            width: 170px;
+            height: 330px;
+            background: linear-gradient(#ffb64d, #ff7500);
+            border-radius: 40% 40% 30% 30% / 15% 15% 100% 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 18px #ff8000;
+        }
+
+        /* 多层真实胡萝卜叶子 */
+        .carrot-leaf1,
+        .carrot-leaf2,
+        .carrot-leaf3 {
+            position: absolute;
+            top: -50px;
+            background: #23b549;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .carrot-leaf1 {
+            width: 35px;
+            height: 55px;
+            left: 25px;
+            transform: rotate(-15deg);
+        }
+
+        .carrot-leaf2 {
+            width: 40px;
+            height: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .carrot-leaf3 {
+            width: 35px;
+            height: 55px;
+            right: 25px;
+            transform: rotate(15deg);
+        }
+
+        .carrot-box h3 {
+            color: #fff;
+            font-size: 15px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .btn-group {
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            margin: 0 5px;
+            padding: 6px 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .accept-btn {
+            background: #ffffff;
+            color: #ff7700;
+            font-weight: bold;
+        }
+
+        .reject-btn {
+            background: #ffe3c5;
+            color: #444;
+        }
+
+        /* 小窗口样式 */
+        .popup-box {
+            position: absolute;
+            width: 120px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: popIn 0.2s ease-out forwards;
+        }
+
+        .popup-header {
+            background: #ff6b81;
+            color: white;
+            padding: 5px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .popup-close {
+            cursor: pointer;
+        }
+
+        .popup-content {
+            padding: 10px;
+            font-size: 13px;
+            color: #333;
+            text-align: center;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 初始弹窗 -->
+    <div class="modal" id="startModal">
+        <div class="carrot-box">
+            <!-- 三片真实胡萝卜叶子 -->
+            <div class="carrot-leaf1"></div>
+            <div class="carrot-leaf2"></div>
+            <div class="carrot-leaf3"></div>
+
+            <h3>请接收你的生日祝福</h3>
+            <div class="btn-group">
+                <button class="modal-btn accept-btn" onclick="acceptBless()">接受</button>
+                <button class="modal-btn reject-btn" onclick="rejectBless()">不接受</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 祝福文案（去掉了末尾的空字符串）
+        const blessTexts = [
+            "余一", "生日快乐", "余一", "余铁蛋"
+        ];
+        // 颜色列表
+        const colors = ["#ffb8c1", "#ffeaa7", "#a29bfe", "#74b9ff", "#55efc4", "#fd79a8"];
+
+        // 爱心参数方程
+        function heartCurve(t, scale) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            return {
+                x: window.innerWidth / 2 + scale * x,
+                y: window.innerHeight / 2 - scale * y
+            };
+        }
+
+        // 创建单个弹窗
+        function createPopup(text, x, y) {
+            const box = document.createElement("div");
+            box.className = "popup-box";
+            box.style.left = x + "px";
+            box.style.top = y + "px";
+            box.style.background = colors[Math.floor(Math.random() * colors.length)];
+            box.innerHTML = `
+                <div class="popup-header">
+                    <span>生日快乐</span>
+                    <span class="popup-close" onclick="this.parentElement.parentElement.remove()">×</span>
+                </div>
+                <div class="popup-content">${text}</div>
+            `;
+            document.body.appendChild(box);
+            return box;
+        }
+
+        // 爱心动画阶段（重点修改）
+        async function heartPhase() {
+            const count = 60;
+            // 增大缩放比例，让爱心在手机屏幕上足够大
+            const scale = Math.min(window.innerWidth, window.innerHeight) / 20;
+            const step = (2 * Math.PI) / count;
+            let t = 0;
+            const popups = [];
+            for (let i = 0; i < count; i++) {
+                const pos = heartCurve(t, scale);
+                const text = blessTexts[i % blessTexts.length];
+                // 弹窗位置改为以弹窗中心对齐曲线点，而不是左上角
+                const popup = createPopup(text, pos.x - 60, pos.y - 40);
+                popups.push(popup);
+                t += step;
+                await new Promise(r => setTimeout(r, 80));
+            }
+            await new Promise(r => setTimeout(r, 1500));
+            popups.forEach(p => {
+                p.style.opacity = 0;
+                p.style.transition = "opacity 1s";
+            });
+            await new Promise(r => setTimeout(r, 1000));
+            popups.forEach(p => p.remove());
+        }
+
+        // 全屏随机堆叠阶段
+        async function fullscreenPhase() {
+            const total = 500;
+            for (let i = 0; i < total; i++) {
+                const x = Math.random() * (window.innerWidth - 120);
+                const y = Math.random() * (window.innerHeight - 80);
+                const text = blessTexts[Math.floor(Math.random() * blessTexts.length)];
+                createPopup(text, x, y);
+                await new Promise(r => setTimeout(r, 10));
+            }
+        }
+        //结束祝福
+        async function acceptBless() {
+            document.getElementById("startModal").remove();
+            await heartPhase();
+            await fullscreenPhase();
+        }
+        function rejectBless() {
+            alert("不许拒绝！");
+        }
+    </script>
+</body>
+
+</html>
